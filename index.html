@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AXIUM — Club Scientifique EPAU</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #07050f;
+  --bg2:       #0d0a1a;
+  --surface:   #110e1f;
+  --surface2:  #1a1530;
+  --border:    rgba(168,85,247,0.15);
+  --border2:   rgba(168,85,247,0.28);
+  --p1: #a855f7;
+  --p2: #7c3aed;
+  --p3: #c084fc;
+  --blue: #818cf8;
+  --text:      #ede9fe;
+  --text-sm:   #a78bca;
+  --text-xs:   #6b5f8a;
+  --serif:  'Cormorant Garamond', Georgia, serif;
+  --sans:   'DM Sans', sans-serif;
+  --mono:   'DM Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; overflow-x: hidden; cursor: none; }
+
+/* CURSOR */
+#cursor { position: fixed; width: 10px; height: 10px; background: var(--p1); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); mix-blend-mode: screen; }
+#cursor-ring { position: fixed; width: 34px; height: 34px; border: 1px solid rgba(168,85,247,0.5); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: width 0.3s, height 0.3s; }
+
+/* MESH */
+.mesh { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.mesh-blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.18; animation: drift 18s ease-in-out infinite alternate; }
+.mb1 { width: 600px; height: 600px; background: #7c3aed; top: -10%; left: -15%; }
+.mb2 { width: 500px; height: 500px; background: #4f46e5; bottom: -10%; right: -10%; animation-delay: -5s; }
+.mb3 { width: 350px; height: 350px; background: #c084fc; top: 40%; left: 50%; animation-delay: -10s; opacity: 0.1; }
+@keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(40px,30px) scale(1.08); } }
+body::after { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events: none; z-index: 1; opacity: 0.5; }
+
+/* NAV */
+nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 18px 48px; background: rgba(7,5,15,0.7); backdrop-filter: blur(24px); border-bottom: 1px solid var(--border); }
+.nav-brand { display: flex; align-items: center; gap: 14px; }
+
+/* ── YOUR LOGO HERE ── */
+.nav-logo-img { width: 38px; height: 38px; object-fit: contain; flex-shrink: 0; }
+
+.brand-name { font-family: var(--serif); font-size: 22px; font-weight: 600; letter-spacing: 4px; color: var(--text); }
+.nav-right { display: flex; align-items: center; gap: 6px; }
+.nav-btn { padding: 9px 22px; border-radius: 100px; font-size: 13px; font-family: var(--sans); font-weight: 500; cursor: pointer; border: 1px solid transparent; background: transparent; color: var(--text-sm); letter-spacing: 0.3px; transition: all 0.25s; white-space: nowrap; }
+.nav-btn:hover { color: var(--text); }
+.nav-btn.active { background: rgba(168,85,247,0.12); border-color: var(--border2); color: var(--p3); }
+
+/* PAGES */
+.page { display: none; position: relative; z-index: 2; padding-top: 80px; min-height: 100vh; }
+.page.active { display: block; }
+
+/* HERO */
+.hero { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 80px 24px 60px; min-height: calc(100vh - 80px); }
+.hero-eyebrow { display: inline-flex; align-items: center; gap: 10px; padding: 8px 22px; border: 1px solid var(--border2); border-radius: 100px; font-family: var(--mono); font-size: 11px; color: var(--p3); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 40px; background: rgba(168,85,247,0.06); animation: fade-up 0.8s ease both; }
+.live-dot { width: 6px; height: 6px; background: #4ade80; border-radius: 50%; box-shadow: 0 0 8px #4ade80; animation: blink 1.8s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+.hero-title { font-family: var(--serif); font-size: clamp(56px, 10vw, 130px); font-weight: 300; line-height: 0.92; letter-spacing: -1px; margin-bottom: 10px; animation: fade-up 0.9s 0.1s ease both; }
+.hero-title em { font-style: italic; background: linear-gradient(135deg, var(--p3), var(--p1), var(--blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.hero-title .dim { color: rgba(237,233,254,0.2); }
+.hero-sub { font-size: clamp(15px,1.8vw,18px); color: var(--text-sm); max-width: 560px; line-height: 1.75; margin-top: 28px; margin-bottom: 52px; font-weight: 300; animation: fade-up 0.9s 0.2s ease both; }
+.hero-actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; animation: fade-up 0.9s 0.3s ease both; }
+
+.btn-glow { padding: 15px 38px; background: linear-gradient(135deg, var(--p2), var(--p1)); color: #fff; border: none; border-radius: 100px; font-family: var(--sans); font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden; }
+.btn-glow::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, var(--p1), var(--p3)); opacity: 0; transition: opacity 0.3s; }
+.btn-glow:hover { transform: translateY(-2px); box-shadow: 0 8px 40px rgba(168,85,247,0.45); }
+.btn-glow:hover::before { opacity: 1; }
+.btn-glow span { position: relative; z-index: 1; }
+.btn-ghost { padding: 15px 38px; background: transparent; color: var(--text-sm); border: 1px solid var(--border2); border-radius: 100px; font-family: var(--sans); font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.3s; }
+.btn-ghost:hover { color: var(--text); border-color: rgba(168,85,247,0.5); background: rgba(168,85,247,0.06); }
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+
+/* TICKER */
+.ticker-outer { overflow: hidden; padding: 16px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin: 20px 0 80px; }
+.ticker-track { display: flex; animation: ticker-anim 28s linear infinite; white-space: nowrap; }
+@keyframes ticker-anim { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.ticker-item { font-family: var(--mono); font-size: 11px; color: var(--text-xs); letter-spacing: 3px; padding: 0 40px; display: flex; align-items: center; gap: 12px; }
+.ticker-item::after { content: '◆'; color: var(--p1); font-size: 6px; }
+
+/* SECTIONS GRID */
+.sec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; margin: 0 40px 100px; }
+.sec-card { background: var(--surface); padding: 40px 32px; cursor: default; transition: background 0.3s; position: relative; overflow: hidden; }
+.sec-card::before { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; opacity: 0; transition: opacity 0.3s; }
+.sc-arch::before { background: linear-gradient(90deg, #fb923c, #f97316); }
+.sc-eco::before  { background: linear-gradient(90deg, #4ade80, #22d3ee); }
+.sc-tech::before { background: linear-gradient(90deg, #818cf8, var(--p1)); }
+.sc-inno::before { background: linear-gradient(90deg, var(--p3), #e879f9); }
+.sec-card:hover { background: var(--surface2); }
+.sec-card:hover::before { opacity: 1; }
+.sc-icon { font-size: 32px; margin-bottom: 20px; display: block; }
+.sc-name { font-family: var(--serif); font-size: 22px; font-weight: 600; margin-bottom: 10px; letter-spacing: 0.5px; }
+.sc-arch .sc-name { color: #fb923c; } .sc-eco .sc-name { color: #4ade80; } .sc-tech .sc-name { color: var(--blue); } .sc-inno .sc-name { color: var(--p3); }
+.sc-desc { font-size: 14px; color: var(--text-sm); line-height: 1.7; }
+
+/* QUIZ */
+.quiz-wrap { max-width: 640px; margin: 0 auto; padding: 60px 24px 100px; }
+.section-title { font-family: var(--serif); font-size: clamp(36px, 5vw, 56px); font-weight: 300; margin-bottom: 10px; }
+.section-title em { font-style: italic; color: var(--p3); }
+.section-sub { color: var(--text-sm); font-size: 15px; font-weight: 300; margin-bottom: 48px; line-height: 1.6; }
+.prog-wrap { display: flex; align-items: center; gap: 16px; margin-bottom: 40px; }
+.prog-track { flex: 1; height: 2px; background: var(--border); border-radius: 100px; overflow: hidden; }
+.prog-fill { height: 100%; background: linear-gradient(90deg, var(--p2), var(--p3)); border-radius: 100px; transition: width 0.5s cubic-bezier(.25,.46,.45,.94); }
+.prog-label { font-family: var(--mono); font-size: 11px; color: var(--text-xs); letter-spacing: 1px; white-space: nowrap; }
+.q-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 44px; animation: fade-up 0.4s ease both; }
+.q-step { font-family: var(--mono); font-size: 10px; color: var(--p1); letter-spacing: 3px; margin-bottom: 20px; text-transform: uppercase; }
+.q-text { font-family: var(--serif); font-size: 26px; font-weight: 400; line-height: 1.4; margin-bottom: 36px; }
+.opts { display: flex; flex-direction: column; gap: 10px; }
+.opt { padding: 18px 24px; border: 1px solid var(--border); border-radius: 12px; font-family: var(--sans); font-size: 14px; font-weight: 400; background: var(--bg2); color: var(--text-sm); cursor: pointer; text-align: left; transition: all 0.22s; display: flex; align-items: center; gap: 14px; position: relative; overflow: hidden; }
+.opt::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(168,85,247,0.08), transparent); opacity: 0; transition: opacity 0.22s; }
+.opt:hover { border-color: var(--border2); color: var(--text); transform: translateX(6px); }
+.opt:hover::before { opacity: 1; }
+.opt-num { font-family: var(--mono); font-size: 10px; color: var(--text-xs); width: 20px; flex-shrink: 0; }
+
+/* RESULT */
+.result-panel { display: none; text-align: center; padding: 60px 40px; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; animation: fade-up 0.5s ease both; }
+.res-emoji { font-size: 64px; margin-bottom: 24px; display: block; }
+.res-eyebrow { font-family: var(--mono); font-size: 10px; color: var(--text-xs); letter-spacing: 4px; text-transform: uppercase; margin-bottom: 14px; }
+.res-name { font-family: var(--serif); font-size: 58px; font-weight: 300; font-style: italic; margin-bottom: 20px; background: linear-gradient(135deg, var(--p3), var(--p1), var(--blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.res-desc { font-size: 15px; color: var(--text-sm); line-height: 1.8; max-width: 420px; margin: 0 auto 32px; font-weight: 300; }
+.res-tag { display: inline-flex; align-items: center; gap: 8px; padding: 10px 24px; border-radius: 100px; font-family: var(--mono); font-size: 12px; font-weight: 500; margin-bottom: 36px; letter-spacing: 1px; }
+.res-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+/* WALL */
+.wall-wrap { max-width: 1100px; margin: 0 auto; padding: 60px 32px 100px; }
+.wall-top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 48px; flex-wrap: wrap; gap: 24px; }
+.counters { display: flex; gap: 32px; }
+.cnt { text-align: right; }
+.cnt-n { font-family: var(--serif); font-size: 38px; font-weight: 300; color: var(--p3); line-height: 1; }
+.cnt-l { font-family: var(--mono); font-size: 10px; color: var(--text-xs); letter-spacing: 2px; margin-top: 4px; }
+.author-row { display: flex; align-items: center; gap: 14px; padding: 18px 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 16px; }
+.author-row label { font-size: 13px; color: var(--text-xs); font-family: var(--mono); letter-spacing: 1px; white-space: nowrap; }
+.wall-form { display: flex; gap: 12px; margin-bottom: 48px; flex-wrap: wrap; }
+.fi { flex: 1; min-width: 200px; padding: 16px 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 100px; font-size: 14px; font-family: var(--sans); color: var(--text); outline: none; transition: border-color 0.25s, box-shadow 0.25s; }
+.fi:focus { border-color: var(--border2); box-shadow: 0 0 0 3px rgba(168,85,247,0.1); }
+.fi::placeholder { color: var(--text-xs); }
+.fi-select { padding: 16px 22px; background: var(--surface); border: 1px solid var(--border); border-radius: 100px; font-size: 13px; font-family: var(--sans); color: var(--text-sm); outline: none; cursor: pointer; }
+.ideas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.idea-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; animation: fade-up 0.4s ease both; position: relative; overflow: hidden; transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s; }
+.idea-card:hover { transform: translateY(-4px); }
+.idea-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; opacity: 0; transition: opacity 0.3s; }
+.idea-card:hover::after { opacity: 1; }
+.ic-arch { border-color: rgba(251,146,60,0.2); } .ic-arch:hover { border-color: rgba(251,146,60,0.45); box-shadow: 0 16px 60px rgba(251,146,60,0.08); } .ic-arch::after { background: linear-gradient(90deg, #fb923c, transparent); }
+.ic-eco  { border-color: rgba(74,222,128,0.2); }  .ic-eco:hover  { border-color: rgba(74,222,128,0.45);  box-shadow: 0 16px 60px rgba(74,222,128,0.08);  } .ic-eco::after  { background: linear-gradient(90deg, #4ade80, transparent); }
+.ic-tech { border-color: rgba(129,140,248,0.2); } .ic-tech:hover { border-color: rgba(129,140,248,0.45); box-shadow: 0 16px 60px rgba(129,140,248,0.08); } .ic-tech::after { background: linear-gradient(90deg, var(--blue), transparent); }
+.ic-inno { border-color: rgba(192,132,252,0.2); } .ic-inno:hover { border-color: rgba(192,132,252,0.45); box-shadow: 0 16px 60px rgba(192,132,252,0.1);  } .ic-inno::after { background: linear-gradient(90deg, var(--p3), transparent); }
+.ic-badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 14px; border-radius: 100px; font-family: var(--mono); font-size: 10px; font-weight: 500; letter-spacing: 1px; margin-bottom: 16px; }
+.b-arch { background: rgba(251,146,60,0.12); color: #fb923c; } .b-eco { background: rgba(74,222,128,0.12); color: #4ade80; } .b-tech { background: rgba(129,140,248,0.12); color: var(--blue); } .b-inno { background: rgba(192,132,252,0.12); color: var(--p3); }
+.ic-text { font-size: 15px; color: var(--text); line-height: 1.65; margin-bottom: 20px; }
+.ic-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 16px; border-top: 1px solid var(--border); }
+.ic-author { font-family: var(--mono); font-size: 11px; color: var(--text-xs); }
+.like-btn { display: flex; align-items: center; gap: 7px; padding: 7px 16px; border: 1px solid var(--border); border-radius: 100px; font-family: var(--sans); font-size: 12px; cursor: pointer; background: transparent; color: var(--text-xs); transition: all 0.22s; }
+.like-btn:hover { border-color: rgba(253,224,71,0.4); color: #fde047; }
+.like-btn.liked { background: rgba(253,224,71,0.08); border-color: rgba(253,224,71,0.4); color: #fde047; }
+.wall-empty { grid-column: 1/-1; text-align: center; padding: 100px 40px; color: var(--text-xs); }
+.wall-empty .e-icon { font-size: 52px; margin-bottom: 18px; opacity: 0.5; }
+.wall-empty p { font-size: 14px; font-style: italic; }
+
+@media (max-width: 768px) {
+  nav { padding: 14px 20px; }
+  .brand-name { font-size: 17px; }
+  .nav-btn { padding: 7px 14px; font-size: 12px; }
+  .sec-grid { margin: 0 16px 60px; }
+  .quiz-wrap, .wall-wrap { padding: 40px 16px 80px; }
+  .q-panel { padding: 28px 24px; }
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div class="mesh" aria-hidden="true">
+  <div class="mesh-blob mb1"></div>
+  <div class="mesh-blob mb2"></div>
+  <div class="mesh-blob mb3"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <!-- Place logo.png in the same folder as this HTML file -->
+    <img src="logo.png" alt="AXIUM" class="nav-logo-img" />
+    <span class="brand-name">AXIUM</span>
+  </div>
+  <div class="nav-right">
+    <button class="nav-btn active" onclick="showPage('home')">Accueil</button>
+    <button class="nav-btn" onclick="showPage('quiz')">Découvrez votre section</button>
+    <button class="nav-btn" onclick="showPage('wall')">Mur des idées</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-eyebrow"><span class="live-dot"></span>Journée d'inauguration — EPAU</div>
+    <h1 class="hero-title">
+      <span class="dim">Bienvenue dans</span><br>
+      <em>l'endroit</em><br>
+      <span class="dim">le plus brillant</span>
+    </h1>
+    <p class="hero-sub">AXIUM — le club scientifique de l'EPAU où architectes, développeurs et innovateurs se réunissent pour construire ce qu'aucun ne peut faire seul.</p>
+    <div class="hero-actions">
+      <button class="btn-glow" onclick="showPage('quiz')"><span>🔬 Découvrir ma section</span></button>
+      <button class="btn-ghost" onclick="showPage('wall')">💡 Partager une idée</button>
+    </div>
+  </div>
+  <div class="ticker-outer">
+    <div class="ticker-track">
+      <span class="ticker-item">ARCHITECTURE</span><span class="ticker-item">ÉCOSYSTÈMES</span><span class="ticker-item">TECHNOLOGIE</span><span class="ticker-item">INNOVATION</span><span class="ticker-item">AXIUM SCIENTIFIC CLUB</span><span class="ticker-item">CONSTRUIRE · PENSER · CRÉER</span>
+      <span class="ticker-item">ARCHITECTURE</span><span class="ticker-item">ÉCOSYSTÈMES</span><span class="ticker-item">TECHNOLOGIE</span><span class="ticker-item">INNOVATION</span><span class="ticker-item">AXIUM SCIENTIFIC CLUB</span><span class="ticker-item">CONSTRUIRE · PENSER · CRÉER</span>
+    </div>
+  </div>
+  <div class="sec-grid">
+    <div class="sec-card sc-arch"><span class="sc-icon">🏛️</span><div class="sc-name">Architecture</div><p class="sc-desc">Design d'espace, urbanisme et identité architecturale. De l'esquisse à la réalité bâtie.</p></div>
+    <div class="sec-card sc-eco"><span class="sc-icon">🌿</span><div class="sc-name">Écosystèmes</div><p class="sc-desc">Nature, environnement et équilibre. Des solutions pour la planète qui naissent de votre pensée.</p></div>
+    <div class="sec-card sc-tech"><span class="sc-icon">⚡</span><div class="sc-name">Technologie</div><p class="sc-desc">Programmation, réseaux, intelligence artificielle. Chaque idée a besoin d'outils pour prendre vie.</p></div>
+    <div class="sec-card sc-inno"><span class="sc-icon">🚀</span><div class="sc-name">Innovation</div><p class="sc-desc">Startups, inventions, pensée sans frontières. L'idée est toujours le point de départ.</p></div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="page-quiz" class="page">
+  <div class="quiz-wrap">
+    <h2 class="section-title">Qui êtes-<em>vous</em>&nbsp;?</h2>
+    <p class="section-sub">Cinq questions pour révéler votre section au sein du club.</p>
+    <div class="prog-wrap">
+      <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+      <span class="prog-label" id="progLabel">0 / 5</span>
+    </div>
+    <div id="quizArea"><div class="q-panel" id="qPanel"></div></div>
+    <div class="result-panel" id="resPanel">
+      <span class="res-emoji" id="resEmoji"></span>
+      <div class="res-eyebrow">Votre section est</div>
+      <div class="res-name" id="resName"></div>
+      <p class="res-desc" id="resDesc"></p>
+      <div class="res-tag" id="resTag"></div>
+      <div class="res-actions">
+        <button class="btn-glow" onclick="restartQuiz()"><span>↺ Recommencer</span></button>
+        <button class="btn-ghost" onclick="showPage('wall')">💡 Partager une idée</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WALL -->
+<div id="page-wall" class="page">
+  <div class="wall-wrap">
+    <div class="wall-top">
+      <div>
+        <h2 class="section-title">Le Mur des <em>Génies</em></h2>
+        <p class="section-sub" style="margin-bottom:0">Chaque idée mérite d'être vue. Partagez votre projet de rêve.</p>
+      </div>
+      <div class="counters">
+        <div class="cnt"><div class="cnt-n" id="cntIdeas">0</div><div class="cnt-l">IDÉES</div></div>
+        <div class="cnt"><div class="cnt-n" id="cntLikes">0</div><div class="cnt-l">ÉTOILES</div></div>
+      </div>
+    </div>
+    <div class="author-row">
+      <label>VOTRE NOM</label>
+      <input type="text" class="fi" id="authorName" placeholder="Innovateur anonyme..." style="border-radius:100px;" />
+    </div>
+    <div class="wall-form">
+      <input type="text" class="fi" id="ideaInput" placeholder="Mon idée est… 💭" maxlength="120" />
+      <select class="fi-select" id="secSelect">
+        <option value="arch">🏛️ Architecture</option>
+        <option value="eco">🌿 Écosystèmes</option>
+        <option value="tech">⚡ Technologie</option>
+        <option value="inno">🚀 Innovation</option>
+      </select>
+      <button class="btn-glow" onclick="addIdea()"><span>Publier ✦</span></button>
+    </div>
+    <div class="ideas-grid" id="ideasGrid"></div>
+  </div>
+</div>
+
+<script>
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+function animCursor(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;cur.style.left=mx+'px';cur.style.top=my+'px';ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animCursor);}
+animCursor();
+document.querySelectorAll('button,a,.opt,.sec-card,.idea-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.width='50px';ring.style.height='50px';ring.style.borderColor='rgba(168,85,247,0.7)';});
+  el.addEventListener('mouseleave',()=>{ring.style.width='34px';ring.style.height='34px';ring.style.borderColor='rgba(168,85,247,0.5)';});
+});
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-btn')[{home:0,quiz:1,wall:2}[id]].classList.add('active');
+  if(id==='quiz')initQuiz();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+const questions=[
+  {text:"Un problème dans la ville — quelle est votre première réaction ?",opts:[{t:"Je dessine une solution et j'imagine l'espace",s:"arch"},{t:"Je réfléchis à l'impact sur l'environnement",s:"eco"},{t:"Je cherche une app ou une technologie pour le résoudre",s:"tech"},{t:"Je pense à un projet innovant ou une idée originale",s:"inno"}]},
+  {text:"Que faites-vous pendant votre temps libre ?",opts:[{t:"Je dessine, conçois ou construis quelque chose de mes mains",s:"arch"},{t:"Je lis sur la nature ou j'explore de nouveaux endroits",s:"eco"},{t:"J'apprends une nouvelle technologie ou j'expérimente un logiciel",s:"tech"},{t:"Je réfléchis à des projets et note mes idées dans un carnet",s:"inno"}]},
+  {text:"Si vous aviez un million d'euros pour un projet, que construiriez-vous ?",opts:[{t:"Un bâtiment ou un quartier innovant",s:"arch"},{t:"Une ferme intelligente ou une réserve naturelle",s:"eco"},{t:"Une entreprise technologique ou une plateforme numérique",s:"tech"},{t:"Un laboratoire de recherche pour de nouvelles inventions",s:"inno"}]},
+  {text:"Comment résolvez-vous un problème complexe ?",opts:[{t:"Je trace un plan et j'organise l'espace et les relations",s:"arch"},{t:"Je pense au système global et aux équilibres",s:"eco"},{t:"J'écris du code ou un algorithme pour organiser le processus",s:"tech"},{t:"Je pense hors des sentiers battus et j'essaie des solutions inédites",s:"inno"}]},
+  {text:"Quel mot décrit le mieux votre style de pensée ?",opts:[{t:"🎨 Esthétique — je m'intéresse à la forme et à l'espace",s:"arch"},{t:"🌱 Équilibré — je pense au tout plutôt qu'aux parties",s:"eco"},{t:"⚙️ Logique — je construis étape par étape",s:"tech"},{t:"⚡ Révolutionnaire — je casse les règles et crée du nouveau",s:"inno"}]}
+];
+
+const results={
+  arch:{emoji:"🏛️",name:"Architecte",desc:"Vous pensez en espace et en forme. Votre vision du monde commence par des lignes et des volumes. Votre place est dans la section Architecture, où vous façonnez l'avenir visuel des villes.",color:"#fb923c",tag:"🏛️ Section Architecture",tc:"rgba(251,146,60,0.12)",bc:"#fb923c"},
+  eco:{emoji:"🌿",name:"EcoPenseur",desc:"Vous voyez la vue d'ensemble. Votre pensée systémique relie l'humain à la nature. Votre place est dans la section Écosystèmes, où vous construisez des solutions pour la planète.",color:"#4ade80",tag:"🌿 Section Écosystèmes",tc:"rgba(74,222,128,0.12)",bc:"#4ade80"},
+  tech:{emoji:"⚡",name:"Développeur",desc:"Vous construisez de l'intérieur. Le code et la logique sont votre langage. Votre place est dans la section Technologie, où vous créez les outils que le monde utilise.",color:"#818cf8",tag:"⚡ Section Technologie",tc:"rgba(129,140,248,0.12)",bc:"#818cf8"},
+  inno:{emoji:"🚀",name:"Innovateur",desc:"Vous inventez ce qui n'existe pas. Votre esprit devance son époque. Votre place est dans la section Innovation, où vous créez des projets et des inventions de zéro.",color:"#c084fc",tag:"🚀 Section Innovation",tc:"rgba(192,132,252,0.12)",bc:"#c084fc"}
+};
+
+let qi=0,scores={arch:0,eco:0,tech:0,inno:0};
+function initQuiz(){qi=0;scores={arch:0,eco:0,tech:0,inno:0};document.getElementById('quizArea').style.display='block';document.getElementById('resPanel').style.display='none';renderQ();}
+function renderQ(){
+  document.getElementById('progFill').style.width=(qi/questions.length*100)+'%';
+  document.getElementById('progLabel').textContent=qi+' / '+questions.length;
+  const q=questions[qi];
+  document.getElementById('qPanel').innerHTML=`<div class="q-step">Question ${qi+1} sur ${questions.length}</div><div class="q-text">${q.text}</div><div class="opts">${q.opts.map((o,i)=>`<button class="opt" onclick="answer('${o.s}')"><span class="opt-num">0${i+1}</span>${o.t}</button>`).join('')}</div>`;
+}
+function answer(s){scores[s]++;qi++;if(qi>=questions.length)showResult();else renderQ();}
+function showResult(){
+  document.getElementById('progFill').style.width='100%';
+  document.getElementById('progLabel').textContent='5 / 5';
+  const top=Object.entries(scores).sort((a,b)=>b[1]-a[1])[0][0];
+  const r=results[top];
+  document.getElementById('resEmoji').textContent=r.emoji;
+  document.getElementById('resName').textContent=r.name;
+  document.getElementById('resDesc').textContent=r.desc;
+  const tag=document.getElementById('resTag');
+  tag.textContent=r.tag;tag.style.background=r.tc;tag.style.color=r.bc;tag.style.border='1px solid '+r.bc+'44';
+  document.getElementById('quizArea').style.display='none';
+  document.getElementById('resPanel').style.display='block';
+}
+function restartQuiz(){initQuiz();}
+
+let ideas=[
+  {id:1,text:"Une app qui analyse les sites architecturaux avec l'IA",sec:"tech",author:"Samia",likes:5,liked:false},
+  {id:2,text:"Un quartier résidentiel 100% solaire en Algérie",sec:"eco",author:"Karim",likes:3,liked:false},
+  {id:3,text:"Un bâtiment commercial inspiré des traditions algériennes",sec:"arch",author:"Rym",likes:7,liked:false}
+],nid=4;
+
+function addIdea(){
+  const t=document.getElementById('ideaInput').value.trim();
+  const s=document.getElementById('secSelect').value;
+  const a=document.getElementById('authorName').value.trim()||'Innovateur anonyme';
+  if(!t){const inp=document.getElementById('ideaInput');inp.style.borderColor='#fb923c';inp.style.boxShadow='0 0 0 3px rgba(251,146,60,0.15)';setTimeout(()=>{inp.style.borderColor='';inp.style.boxShadow='';},1200);return;}
+  ideas.unshift({id:nid++,text:t,sec:s,author:a,likes:0,liked:false});
+  document.getElementById('ideaInput').value='';
+  renderWall();
+}
+function toggleLike(id){const i=ideas.find(x=>x.id===id);if(!i)return;i.liked=!i.liked;i.likes+=i.liked?1:-1;renderWall();}
+const sN={arch:'Architecture',eco:'Écosystèmes',tech:'Technologie',inno:'Innovation'};
+const sE={arch:'🏛️',eco:'🌿',tech:'⚡',inno:'🚀'};
+function renderWall(){
+  document.getElementById('cntIdeas').textContent=ideas.length;
+  document.getElementById('cntLikes').textContent=ideas.reduce((s,i)=>s+i.likes,0);
+  const g=document.getElementById('ideasGrid');
+  if(!ideas.length){g.innerHTML=`<div class="wall-empty"><div class="e-icon">🧠</div><p>Soyez le premier à partager une idée sur le mur</p></div>`;return;}
+  g.innerHTML=ideas.map(i=>`<div class="idea-card ic-${i.sec}"><div class="ic-badge b-${i.sec}">${sE[i.sec]} ${sN[i.sec]}</div><div class="ic-text">${i.text}</div><div class="ic-footer"><span class="ic-author">— ${i.author}</span><button class="like-btn ${i.liked?'liked':''}" onclick="toggleLike(${i.id})">✦ ${i.likes}</button></div></div>`).join('');
+}
+renderWall();initQuiz();
+</script>
+</body>
+</html>
