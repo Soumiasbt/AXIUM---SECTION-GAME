@@ -375,10 +375,10 @@ begin
   )
   returning * into v_post;
 
-  update public.site_visitors
+  update public.site_visitors as visitor
     set last_known_name = v_author_name,
         last_seen_at = now()
-    where id = p_visitor_id;
+    where visitor.id = p_visitor_id;
 
   return query
   select
@@ -428,9 +428,9 @@ begin
     get diagnostics v_changed_rows = row_count;
 
     if v_changed_rows > 0 then
-      update public.idea_posts
-        set applause_count = applause_count + 1
-        where id = p_post_id;
+      update public.idea_posts as post
+        set applause_count = post.applause_count + 1
+        where post.id = p_post_id;
     end if;
   else
     delete from public.idea_applauses
@@ -440,9 +440,9 @@ begin
     get diagnostics v_changed_rows = row_count;
 
     if v_changed_rows > 0 then
-      update public.idea_posts
-        set applause_count = greatest(applause_count - 1, 0)
-        where id = p_post_id;
+      update public.idea_posts as post
+        set applause_count = greatest(post.applause_count - 1, 0)
+        where post.id = p_post_id;
     end if;
   end if;
 

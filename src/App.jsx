@@ -80,14 +80,6 @@ function App() {
   const [sortMode, setSortMode] = useState("recent");
   const [feedback, setFeedback] = useState(null);
   const [ideasLoading, setIdeasLoading] = useState(hasSupabaseConfig);
-  const [persistenceState, setPersistenceState] = useState(
-    hasSupabaseConfig ? "connecting" : "local",
-  );
-  const [persistenceMessage, setPersistenceMessage] = useState(
-    hasSupabaseConfig
-      ? "Connexion à Supabase en cours pour synchroniser les idées, réponses et interactions."
-      : "Mode local: ajoutez vos variables Supabase pour enregistrer toutes les interactions côté serveur.",
-  );
   const [siteIdentity] = useState(getSiteIdentity);
   const initialViewRef = useRef(activeView);
   const hasTrackedInitialPageView = useRef(false);
@@ -132,10 +124,6 @@ function App() {
 
       if (sessionError) {
         console.error("Failed to start Supabase session", sessionError);
-        setPersistenceState("degraded");
-        setPersistenceMessage(
-          "Supabase est configuré, mais la session n'a pas pu être ouverte. Vérifiez les variables d'environnement et le schéma SQL.",
-        );
         setIdeas(SEED_IDEAS);
         setIdeasLoading(false);
         return;
@@ -151,17 +139,9 @@ function App() {
 
       if (feedError) {
         console.error("Failed to fetch idea feed", feedError);
-        setPersistenceState("degraded");
-        setPersistenceMessage(
-          "La connexion à Supabase existe, mais le mur des idées n'a pas pu être chargé. Vérifiez vos fonctions RPC et politiques SQL.",
-        );
         setIdeas(SEED_IDEAS);
       } else {
         setIdeas(data);
-        setPersistenceState("connected");
-        setPersistenceMessage(
-          "Supabase connecté : les réponses au quiz, les idées et les interactions suivies sont désormais synchronisées.",
-        );
       }
 
       setIdeasLoading(false);
@@ -190,12 +170,6 @@ function App() {
 
       if (error) {
         console.error(`Failed to track site event: ${eventName}`, error);
-        setPersistenceState((currentState) =>
-          currentState === "connected" ? "degraded" : currentState,
-        );
-        setPersistenceMessage(
-          "Certaines interactions n'ont pas pu être enregistrées dans Supabase. Vérifiez les fonctions RPC et les droits d'exécution.",
-        );
       }
     },
     [activeView, siteIdentity.sessionId, siteIdentity.visitorId],
@@ -287,10 +261,6 @@ function App() {
 
     if (error) {
       console.error("Failed to submit quiz attempt", error);
-      setPersistenceState("degraded");
-      setPersistenceMessage(
-        "Le quiz a bien fonctionné dans l'interface, mais l'enregistrement de la tentative dans Supabase a échoué.",
-      );
     }
   }
 
@@ -470,13 +440,8 @@ function App() {
         console.error("Failed to create idea post", error);
         setFeedback({
           type: "error",
-          message:
-            "L'idée n'a pas pu être enregistrée dans Supabase. Vérifiez le schéma SQL et les variables d'environnement.",
+          message: "Impossible d'enregistrer l'idee pour le moment. Reessayez dans un instant.",
         });
-        setPersistenceState("degraded");
-        setPersistenceMessage(
-          "Une tentative d'enregistrement a échoué côté Supabase. Contrôlez les fonctions RPC et les droits d'exécution.",
-        );
         return;
       }
 
@@ -533,12 +498,8 @@ function App() {
         console.error("Failed to toggle applause", error);
         setFeedback({
           type: "error",
-          message: "L'applaudissement n'a pas pu être synchronisé avec Supabase.",
+          message: "Impossible de synchroniser cet applaudissement pour le moment.",
         });
-        setPersistenceState("degraded");
-        setPersistenceMessage(
-          "Une interaction n'a pas pu être écrite dans Supabase. Vérifiez la fonction toggle_idea_applause.",
-        );
         return;
       }
 
@@ -587,8 +548,6 @@ function App() {
       <Navigation activeView={activeView} onNavigate={navigateTo} />
 
       <main className="page-shell">
-        <PersistenceBanner message={persistenceMessage} state={persistenceState} />
-
         {activeView === "home" ? <HomeView onNavigate={navigateTo} /> : null}
 
         {activeView === "quiz" ? (
@@ -654,18 +613,7 @@ function App() {
 function AmbientBackdrop() {
   return (
     <div className="ambient-backdrop" aria-hidden="true">
-      <div className="ambient-glow ambient-glow-one" />
-      <div className="ambient-glow ambient-glow-two" />
       <div className="ambient-grid" />
-    </div>
-  );
-}
-
-function PersistenceBanner({ message, state }) {
-  return (
-    <div className={`persistence-banner ${state}`}>
-      <span className="persistence-dot" aria-hidden="true" />
-      <p>{message}</p>
     </div>
   );
 }
@@ -744,9 +692,6 @@ function HomeView({ onNavigate }) {
         </div>
 
         <div className="hero-stage">
-          <div className="stage-ring stage-ring-large" />
-          <div className="stage-ring stage-ring-small" />
-          <div className="stage-beam" />
           <div className="stage-logo-frame">
             <img src={heroPoster} alt="AXIUM visual reference" className="stage-logo" aria-hidden="true" />
           </div>
@@ -1333,8 +1278,8 @@ function IdeasView({
         {isLoading ? (
           <div className="empty-state">
             <p className="eyebrow">Chargement</p>
-            <h2>Récupération des idées depuis Supabase.</h2>
-            <p>Le mur se synchronise avec la base avant d'afficher les publications.</p>
+            <h2>Chargement des idees.</h2>
+            <p>Le mur se synchronise avant d'afficher les publications.</p>
           </div>
         ) : ideas.length ? (
           ideas.map((idea) => <IdeaCard key={idea.id} idea={idea} onToggleLike={onToggleLike} />)
@@ -1408,4 +1353,3 @@ function IdeaCard({ idea, onToggleLike }) {
 }
 
 export default App;
-
